@@ -1,0 +1,4 @@
+out/
+expenses.json
+expenses.csv
+.DS_Store

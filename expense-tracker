@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Convenience launcher for the Expense Tracker CLI.
+#
+# Usage: ./expense-tracker <command> [options]
+#
+# Compiles the sources on first run (and whenever they change) into ./out,
+# then runs the command. Requires a JDK 21+ on the PATH.
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SRC="$ROOT/src"
+OUT="$ROOT/out"
+
+mkdir -p "$OUT"
+
+# Recompile only if a source file is newer than the compiled marker.
+if [ ! -f "$OUT/ExpenseTracker.class" ] || [ -n "$(find "$SRC" -name '*.java' -newer "$OUT/ExpenseTracker.class" 2>/dev/null)" ]; then
+  javac -d "$OUT" "$SRC"/*.java
+fi
+
+# -Dtracker.home keeps expenses.json next to the project, regardless of cwd.
+exec java -cp "$OUT" -Dtracker.home="$ROOT" ExpenseTracker "$@"
